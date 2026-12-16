@@ -449,7 +449,7 @@
         }
       ];
     }
-
+if(url&&!url.includes("t.me/share")){url="https://t.me/share/url?url="+encodeURIComponent(url);}
     function openExternalLink(url) {
       if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink && url.startsWith("https://t.me/")) {
         window.Telegram.WebApp.openTelegramLink(url);
