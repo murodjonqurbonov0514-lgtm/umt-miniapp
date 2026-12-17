@@ -457,32 +457,40 @@ if(url&&!url.includes("t.me/share")){url="https://t.me/share/url?url="+encodeURI
         window.open(url, "_blank", "noopener,noreferrer");
       }
     }
-
-    function loadState() {
-      const today = getTodayKey();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          return { balance: 0, gameCoins: 0, energy: MAX_ENERGY, day: today, tasks: createFreshTasks() };
-        }
-        const parsed = JSON.parse(raw);
-        if (parsed.day !== today) {
-          return {
-            balance: Number(parsed.balance) || 0,
-            gameCoins: 0,
-            energy: MAX_ENERGY,
-            day: today,
-            tasks: createFreshTasks()
-          };
-        }
-        return {
-          balance: Number(parsed.balance) || 0,
-          gameCoins: Number(parsed.gameCoins) || 0,
-          energy: typeof parsed.energy === "number" ? parsed.energy : MAX_ENERGY,
-          day: today,
-          tasks: Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : createFreshTasks()
-        };
-      } catch (e) {
+funcion loadstate() {
+  const today=getTodayKey();
+  try{
+    const raw=localStorage.getltem(STORAGE_KEY);
+    if(!raw){
+      return{
+        balance:0,
+        gemeCoins:0,
+        energy:MAX_ENERGY,
+        day:todey,
+        taskes:creatFreshTaskes()
+      };
+    }const parsed=JSON.parse(raw);
+    return{
+      balance: Number(paresed.balance) || 0,
+      gameCoins: Number(parsed.gameCoins) || 0,
+      energy: typeof paresed.energy==="number"?
+        parsed.energy:MAX_ENERGY,
+    day: today,
+      tasces: Array.isArray(parsed.taskes)&&parsed.taskes.lengeth?
+        parsed.taskes : creatFreshTasks(),
+    };
+  } catch (err){
+    console.error("Failed to load state:",err);
+    return {
+      balance: 0,
+      gameCoins: 0,
+      energy: MAX_ENERGY,
+      day: today,
+      taskes: creatFreshTasks()
+    };
+  }
+}
+      
         return { balance: 0, gameCoins: 0, energy: MAX_ENERGY, day: today, tasks: createFreshTasks() };
       }
     }
