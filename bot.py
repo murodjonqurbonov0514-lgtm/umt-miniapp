@@ -1,7 +1,8 @@
 import asyncio
 import os
+import requests
 from aiogram import Bot, Dispatcher, F
-from aiogram.filters import CommandStart
+from aiogram.filters import CommandStart, Command
 from aiogram.types import (
     CallbackQuery,
     InlineKeyboardButton,
@@ -13,6 +14,7 @@ from aiogram.types import (
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 MINI_APP_URL = "https://murodjonqurbonov0514-lgtm.github.io/umt-miniapp/"
 CHANNEL_URL = "https://t.me/Umt0514"
+FIREBASE_DB_URL = "https://umt-rush-default-rtdb.firebaseio.com"
 
 dp = Dispatcher()
 
@@ -54,6 +56,44 @@ async def handle_start(message: Message) -> None:
         "O‘yinni boshlash uchun pastdagi tugmani bosing:"
     )
     await message.answer(matn, reply_markup=start_keyboard(), parse_mode="HTML")
+
+
+@dp.message(Command("stat"))
+async def handle_stat(message: Message) -> None:
+    try:
+        resp = requests.get(f"{FIREBASE_DB_URL}/users.json", timeout=10)
+        data = resp.json()
+    except Exception as e:
+        await message.answer(f"Xatolik: bazaga ulanib bo‘lmadi.\n{e}")
+        return
+
+    if not data or not isinstance(data, dict):
+        await message.answer("Hozircha bazada hech qanday o‘yinchi yo‘q.")
+        return
+
+    total_users = len(data)
+    total_coins = 0
+    players = []
+
+    for uid, info in data.items():
+        if isinstance(info, dict):
+            coins = int(info.get("coins", 0))
+            name = info.get("name", "O‘yinchi")
+            total_coins += coins
+            players.append((coins, name))
+
+    players.sort(reverse=True, key=lambda x: x[0])
+    top_text = "\n".join(
+        [f"{i+1}. {name} — {coins:,} tanga" for i, (coins, name) in enumerate(players[:10])]
+    )
+
+    matn = (
+        "📊 <b>UMT RUSH Statistika</b>\n\n"
+        f"👥 Jami o‘yinchilar: <b>{total_users}</b>\n"
+        f"🪙 Jami yig‘ilgan tangalar: <b>{total_coins:,}</b>\n\n"
+        f"🏆 <b>Top 10 o‘yinchilar:</b>\n{top_text}"
+    )
+    await message.answer(matn, parse_mode="HTML")
 
 
 @dp.callback_query(F.data == "umt_info")
